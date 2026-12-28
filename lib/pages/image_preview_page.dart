@@ -42,12 +42,18 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
   bool _isSaving = false;
   bool _isSaved = false;
   bool _isTogglingPublic = false;
-  late bool _isPublic;
+  bool _isLiking = false;
+  bool _isDeleting = false;
 
+  late bool _isPublic;
+  late bool _likedByMe;
+  late int _likeCount;
   @override
   void initState() {
     super.initState();
     _isPublic = widget.savedImage?.isPublic ?? false;
+    _likedByMe = widget.savedImage?.likedByMe ?? false;
+    _likeCount = widget.savedImage?.likeCount ?? 0;
     // 如果從生成結果進入，已經算存過嗎？這裡由使用者按了才算
     _isSaved = widget.savedImage != null;
   }
@@ -110,6 +116,67 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     }
   }
 
+  Future<void> _toggleLike() async {
+    final saved = widget.savedImage;
+    if (saved == null || _isLiking) return;
+    final messenger = ScaffoldMessenger.of(context);
+
+    setState(() => _isLiking = true);
+    try {
+      final res = await toggleImageLike(saved.id);
+      if (!mounted) return;
+      setState(() {
+        _likedByMe = res.liked;
+        _likeCount = res.likeCount;
+        _isLiking = false;
+      });
+      imageLibraryVersion.value++;
+      publicFeedVersion.value++;
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLiking = false);
+      messenger.showSnackBar(SnackBar(content: Text('點讚失敗: $e')));
+    }
+  }
+
+  Future<void> _deleteImage() async {
+    final saved = widget.savedImage;
+    if (saved == null || !widget.isOwner || _isDeleting) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('刪除圖片'),
+        content: const Text('確定要刪除這張圖片嗎？此操作無法復原。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('刪除'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    if (!mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isDeleting = true);
+    try {
+      await deleteImage(saved.id);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      messenger.showSnackBar(const SnackBar(content: Text('圖片已刪除')));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isDeleting = false);
+      messenger.showSnackBar(SnackBar(content: Text('刪除失敗: $e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ImageProvider<Object> imageProvider = widget.imageBytes != null
@@ -120,6 +187,8 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
         widget.imageBytes != null ||
         (widget.savedImage != null && !widget.isOwner);
     final showVisibilitySwitch = widget.savedImage != null && widget.isOwner;
+    final showLikeButton = widget.savedImage != null;
+    final showDeleteButton = widget.savedImage != null && widget.isOwner;
 
     return Scaffold(
       // 透明 AppBar + 关闭按钮（点 X 或系统返回都能退出）
@@ -217,6 +286,25 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                     label: const Text('分享'),
                   ),
 
+                  // 讚（顯示數量）
+                  if (showLikeButton)
+                    FilledButton.tonalIcon(
+                      onPressed: _isLiking ? null : _toggleLike,
+                      icon: _isLiking
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              _likedByMe
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              color: _likedByMe ? Colors.redAccent : null,
+                            ),
+                      label: Text('$_likeCount'),
+                    ),
+
                   // 儲存到我的圖庫
                   if (showSaveButton)
                     FilledButton.tonalIcon(
@@ -229,10 +317,8 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Icon(
-                              _isSaved ? Icons.favorite : Icons.favorite_border,
-                            ),
-                      label: Text(_isSaved ? '已儲存' : '喜歡並儲存'),
+                          : Icon(_isSaved ? Icons.check : Icons.bookmark_add),
+                      label: Text(_isSaved ? '已儲存' : '存到圖庫'),
                     ),
 
                   // 公開 / 私人切換（只有自己的圖）
@@ -247,6 +333,24 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                             )
                           : Icon(_isPublic ? Icons.public : Icons.lock_outline),
                       label: Text(_isPublic ? '公開中' : '私人'),
+                    ),
+
+                  // 刪除（擁有者）
+                  if (showDeleteButton)
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red.shade100,
+                        foregroundColor: Colors.red.shade900,
+                      ),
+                      onPressed: _isDeleting ? null : _deleteImage,
+                      icon: _isDeleting
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.delete_outline),
+                      label: const Text('刪除'),
                     ),
                 ],
               ),

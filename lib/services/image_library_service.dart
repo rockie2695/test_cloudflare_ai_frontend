@@ -18,6 +18,8 @@ class SavedImage {
   final String fileKey;
   final String uploadedAt;
   final bool isPublic;
+  final int likeCount;
+  final bool likedByMe;
 
   SavedImage({
     required this.id,
@@ -25,26 +27,33 @@ class SavedImage {
     required this.fileKey,
     required this.uploadedAt,
     required this.isPublic,
+    required this.likeCount,
+    required this.likedByMe,
   });
 
   factory SavedImage.fromJson(Map<String, dynamic> json) {
     final rawPublic = json['is_public'];
+    final rawLiked = json['liked_by_me'];
     return SavedImage(
       id: json['id'] as String,
       userId: (json['user_id'] ?? '') as String,
       fileKey: json['file_key'] as String,
       uploadedAt: (json['uploaded_at'] ?? '') as String,
       isPublic: rawPublic == 1 || rawPublic == true || rawPublic == '1',
+      likeCount: (json['like_count'] as num?)?.toInt() ?? 0,
+      likedByMe: rawLiked == 1 || rawLiked == true || rawLiked == '1',
     );
   }
 
-  SavedImage copyWith({bool? isPublic}) {
+  SavedImage copyWith({bool? isPublic, int? likeCount, bool? likedByMe}) {
     return SavedImage(
       id: id,
       userId: userId,
       fileKey: fileKey,
       uploadedAt: uploadedAt,
       isPublic: isPublic ?? this.isPublic,
+      likeCount: likeCount ?? this.likeCount,
+      likedByMe: likedByMe ?? this.likedByMe,
     );
   }
 
@@ -111,7 +120,7 @@ Future<void> uploadImageToLibrary(
 /// 取得分頁圖庫
 Future<ImagePageResult> fetchSavedImages({
   bool publicOnly = false,
-  int limit = 20,
+  int limit = 18,
   int offset = 0,
 }) async {
   final token = await _requireIdToken();
@@ -162,4 +171,36 @@ Future<bool> toggleImagePublic(String id, bool isPublic) async {
 
   publicFeedVersion.value++;
   return isPublic;
+}
+
+/// 切換讚，回傳新的 liked / likeCount
+Future<({bool liked, int likeCount})> toggleImageLike(String id) async {
+  final token = await _requireIdToken();
+  final uri = Uri.parse('$kBackendBaseUrl/api/images/$id/like');
+  final response = await http.post(
+    uri,
+    headers: {'Authorization': 'Bearer $token'},
+  );
+  if (response.statusCode != 200) {
+    throw Exception('點讚失敗 (${response.statusCode}): ${response.body}');
+  }
+  final data = jsonDecode(response.body) as Map<String, dynamic>;
+  final liked = data['liked'] == true;
+  final likeCount = (data['likeCount'] as num?)?.toInt() ?? 0;
+  return (liked: liked, likeCount: likeCount);
+}
+
+/// 刪除圖片（僅擁有者）
+Future<void> deleteImage(String id) async {
+  final token = await _requireIdToken();
+  final uri = Uri.parse('$kBackendBaseUrl/api/images/$id');
+  final response = await http.delete(
+    uri,
+    headers: {'Authorization': 'Bearer $token'},
+  );
+  if (response.statusCode != 200) {
+    throw Exception('刪除失敗 (${response.statusCode}): ${response.body}');
+  }
+  imageLibraryVersion.value++;
+  publicFeedVersion.value++;
 }

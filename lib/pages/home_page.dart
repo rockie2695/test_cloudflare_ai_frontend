@@ -156,7 +156,7 @@ class _ImageGridTab extends StatefulWidget {
 }
 
 class _ImageGridTabState extends State<_ImageGridTab> {
-  static const int _pageSize = 20;
+  static const int _pageSize = 18;
 
   final ScrollController _scrollController = ScrollController();
   final List<SavedImage> _items = [];
@@ -207,6 +207,18 @@ class _ImageGridTabState extends State<_ImageGridTab> {
     }
   }
 
+  void _maybeAutoLoadMore() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_hasMore) return;
+      if (!_scrollController.hasClients) return;
+      // 內容高度未超過視口，無法滾動時，直接補下一頁
+      if (_scrollController.position.maxScrollExtent <= 0) {
+        _loadMore();
+      }
+    });
+  }
+
   Future<void> _loadFirstPage() async {
     setState(() {
       _initialLoading = true;
@@ -227,6 +239,7 @@ class _ImageGridTabState extends State<_ImageGridTab> {
         _hasMore = result.hasMore;
         _initialLoading = false;
       });
+      _maybeAutoLoadMore();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -251,6 +264,7 @@ class _ImageGridTabState extends State<_ImageGridTab> {
         _offset += result.items.length;
         _hasMore = result.hasMore;
         _loadingMore = false;
+        _maybeAutoLoadMore();
       });
     } catch (e) {
       if (!mounted) return;
@@ -402,6 +416,68 @@ class _ImageGridTabState extends State<_ImageGridTab> {
                     errorWidget: (context, url, error) => Container(
                       color: Colors.grey.shade200,
                       child: const Icon(Icons.broken_image, color: Colors.grey),
+                    ),
+                  ),
+
+                  // 在 Stack 中加入（放在圖片上方、右上角鎖頭下方）
+                  Positioned(
+                    left: 4,
+                    bottom: 4,
+                    child: Material(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () async {
+                          try {
+                            final res = await toggleImageLike(item.id);
+                            if (!mounted) return;
+                            final index = _items.indexWhere(
+                              (e) => e.id == item.id,
+                            );
+                            if (index != -1) {
+                              setState(() {
+                                _items[index] = _items[index].copyWith(
+                                  likedByMe: res.liked,
+                                  likeCount: res.likeCount,
+                                );
+                              });
+                            }
+                          } catch (e) {
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(SnackBar(content: Text('點讚失敗: $e')));
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                item.likedByMe
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                size: 14,
+                                color: item.likedByMe
+                                    ? Colors.redAccent
+                                    : Colors.white,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                '${item.likeCount}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
 

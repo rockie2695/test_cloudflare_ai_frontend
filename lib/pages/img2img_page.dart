@@ -790,7 +790,7 @@ class _Img2ImgPageState extends State<Img2ImgPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Icon(_isSaved ? Icons.favorite : Icons.favorite_border),
-                  label: Text(_isSaved ? '已儲存到圖庫' : '喜歡並儲存'),
+                  label: Text(_isSaved ? '已儲存' : '存到圖庫'),
                 ),
               ],
             ),

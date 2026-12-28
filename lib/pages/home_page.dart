@@ -52,23 +52,38 @@ class _HomePageState extends State<HomePage> {
           // 分頁切換
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment<int>(
-                  value: 0,
-                  icon: Icon(Icons.photo_library_outlined),
-                  label: Text('我的圖庫', softWrap: false, maxLines: 1),
+            child: SizedBox(
+              width: double.infinity, // 保持撐滿「扣掉 padding 後」的寬度
+              child: SegmentedButton<int>(
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact, //只會稍微壓縮密度；
+                  // ✅ 真正讓高度變矮的關鍵
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  // 每個 segment 內部的左右 padding
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
+                  // 如仍覺得太高，可再加最小高度限制
+                  minimumSize: WidgetStatePropertyAll(Size(0, 36)),
                 ),
-                ButtonSegment<int>(
-                  value: 1,
-                  icon: Icon(Icons.public),
-                  label: Text('公開圖庫', softWrap: false, maxLines: 1),
-                ),
-              ],
-              selected: {_tabIndex},
-              onSelectionChanged: (set) {
-                setState(() => _tabIndex = set.first);
-              },
+                segments: const [
+                  ButtonSegment<int>(
+                    value: 0,
+                    icon: Icon(Icons.photo_library_outlined),
+                    label: Text('我的圖庫', softWrap: false, maxLines: 1),
+                  ),
+                  ButtonSegment<int>(
+                    value: 1,
+                    icon: Icon(Icons.public),
+                    label: Text('公開圖庫', softWrap: false, maxLines: 1),
+                  ),
+                ],
+                selected: {_tabIndex},
+                onSelectionChanged: (set) {
+                  setState(() => _tabIndex = set.first);
+                },
+              ),
             ),
           ),
           Expanded(

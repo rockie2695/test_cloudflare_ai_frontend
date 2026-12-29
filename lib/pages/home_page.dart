@@ -44,9 +44,7 @@ class _HomePageState extends State<HomePage> {
                 child: IgnorePointer(
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primaryContainer.withValues(alpha: 0.35),
+                      color: Colors.blueAccent.shade100,
                       borderRadius: const BorderRadius.vertical(
                         bottom: Radius.circular(24),
                       ),

@@ -4,11 +4,19 @@ import 'router.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:google_sign_in/google_sign_in.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await FirebaseAuth.instance.authStateChanges().first; // 確保拿到初始狀態再 runApp
+  // google_sign_in 7.x 規定：必須先呼叫一次 initialize()，
+  // 之後才能使用 authenticate() / signOut() 等任何方法。
+  // （serverClientId 會自動從 google-services.json 的 default_web_client_id 讀取）
+  if (!kIsWeb) {
+    await GoogleSignIn.instance.initialize();
+  }
   // 程式入口，啟動 MainApp
   runApp(const MainApp());
 }

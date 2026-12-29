@@ -59,6 +59,10 @@ keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -sto
 # Windows — Android Studio JBR
 $keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
 & $keytool -list -alias androiddebugkey -keystore "$env:USERPROFILE\.android\debug.keystore" -storepass android
+
+#or
+$keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
+$env:JAVA_TOOL_OPTIONS = "-Duser.language=en -Duser.country=US"; & $keytool -list -v -alias androiddebugkey -keystore "$env:USERPROFILE\.android\debug.keystore" -storepass android -keypass android
 ```
 
 If `keytool -list -v` crashes with `IllegalFormatConversionException` (a JDK bug

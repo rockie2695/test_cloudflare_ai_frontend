@@ -42,6 +42,66 @@ const List<PromptOption> imageStyles = [
   PromptOption(id: 'steampunk', labelZh: '蒸汽朋克', promptEn: 'steampunk style'),
   PromptOption(id: 'low_poly', labelZh: '低多邊形', promptEn: 'low poly style'),
   PromptOption(id: 'vector', labelZh: '矢量插畫', promptEn: 'vector illustration'),
+  PromptOption(
+    id: 'charcoal',
+    labelZh: '炭筆素描',
+    promptEn: 'charcoal drawing style',
+  ),
+  PromptOption(id: 'pastel', labelZh: '粉彩畫', promptEn: 'pastel art style'),
+  PromptOption(
+    id: 'gouache',
+    labelZh: '水粉畫',
+    promptEn: 'gouache painting style',
+  ),
+  PromptOption(id: 'fresco', labelZh: '濕壁畫', promptEn: 'fresco painting'),
+  PromptOption(id: 'mosaic', labelZh: '馬賽克', promptEn: 'mosaic art style'),
+  PromptOption(
+    id: 'stained_glass',
+    labelZh: '彩繪玻璃',
+    promptEn: 'stained glass art',
+  ),
+  PromptOption(id: 'woodcut', labelZh: '木版畫', promptEn: 'woodcut print style'),
+  PromptOption(id: 'etching', labelZh: '銅版畫', promptEn: 'etching print style'),
+  PromptOption(
+    id: 'comic',
+    labelZh: '美漫風格',
+    promptEn: 'american comic book style',
+  ),
+  PromptOption(
+    id: 'manga',
+    labelZh: '日漫黑白',
+    promptEn: 'manga style, black and white',
+  ),
+  PromptOption(id: 'chibi', labelZh: 'Q版可愛', promptEn: 'chibi cute style'),
+  PromptOption(
+    id: 'vaporwave',
+    labelZh: '蒸汽波',
+    promptEn: 'vaporwave aesthetic',
+  ),
+  PromptOption(
+    id: 'synthwave',
+    labelZh: '合成波',
+    promptEn: 'synthwave retro neon style',
+  ),
+  PromptOption(id: 'baroque', labelZh: '巴洛克', promptEn: 'baroque style'),
+  PromptOption(id: 'rococo', labelZh: '洛可可', promptEn: 'rococo style'),
+  PromptOption(
+    id: 'art_nouveau',
+    labelZh: '新藝術運動',
+    promptEn: 'art nouveau style',
+  ),
+  PromptOption(id: 'art_deco', labelZh: '裝飾藝術', promptEn: 'art deco style'),
+  PromptOption(id: 'minimalism', labelZh: '極簡主義', promptEn: 'minimalist style'),
+  PromptOption(
+    id: 'isometric',
+    labelZh: '等距視角',
+    promptEn: 'isometric 3d illustration',
+  ),
+  PromptOption(
+    id: 'paper_cut',
+    labelZh: '剪紙風格',
+    promptEn: 'paper cut art style',
+  ),
 ];
 
 // ── 畫家 (20個，附帶 Wikipedia 圖片) ──
@@ -79,7 +139,7 @@ const List<PromptOption> artists = [
     labelZh: '達文西',
     promptEn: 'by Leonardo da Vinci',
     imageUrl:
-        'https://upload.wikimedia.org/wikipedia/commons/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/500px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',
   ),
   PromptOption(
     id: 'hokusai',
@@ -162,7 +222,7 @@ const List<PromptOption> artists = [
     labelZh: '維梅爾',
     promptEn: 'by Johannes Vermeer',
     imageUrl:
-        'https://upload.wikimedia.org/wikipedia/commons/0/0f/1665_Girl_with_a_Pearl_Earring.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/500px-1665_Girl_with_a_Pearl_Earring.jpg',
   ),
   PromptOption(
     id: 'rodin',
@@ -191,4 +251,42 @@ const List<PromptOption> artists = [
 const List<PromptOption> commonWords = [
   PromptOption(id: 'detailed', labelZh: '細緻', promptEn: 'highly detailed'),
   PromptOption(id: 'masterpiece', labelZh: '傑作', promptEn: 'masterpiece'),
+  PromptOption(id: 'star_wars', labelZh: '星際大戰', promptEn: 'star wars'),
+  PromptOption(id: 'digimon', labelZh: '數碼寶貝', promptEn: 'digimon'),
+  PromptOption(id: 'final_fantasy', labelZh: '最終幻想', promptEn: 'final fantasy'),
+  PromptOption(id: 'one_piece', labelZh: '航海王', promptEn: 'one piece'),
+  PromptOption(id: 'naruto', labelZh: '火影忍者', promptEn: 'naruto'),
+  PromptOption(id: 'bleach', labelZh: '死神', promptEn: 'bleach'),
+  PromptOption(
+    id: 'attack_on_titan',
+    labelZh: '進擊的巨人',
+    promptEn: 'attack on titan',
+  ),
+  PromptOption(id: 'demon_slayer', labelZh: '鬼滅之刃', promptEn: 'demon slayer'),
+  PromptOption(id: 'warhammer', labelZh: '戰鎚', promptEn: 'warhammer'),
+  PromptOption(
+    id: 'dungeons_and_dragons',
+    labelZh: '龍與地下城',
+    promptEn: 'dungeons and dragons',
+  ),
+  PromptOption(
+    id: 'magic_the_gathering',
+    labelZh: '萬智牌',
+    promptEn: 'magic the gathering',
+  ),
+  PromptOption(id: 'warcraft', labelZh: '魔獸世界', promptEn: 'warcraft'),
+  PromptOption(
+    id: 'league_of_legends',
+    labelZh: '英雄聯盟',
+    promptEn: 'league of legends',
+  ),
+  PromptOption(id: 'starcraft', labelZh: '星海爭霸', promptEn: 'starcraft'),
+  PromptOption(id: 'the_witcher', labelZh: '巫師', promptEn: 'the witcher'),
+  PromptOption(id: 'elden_ring', labelZh: '艾爾登法環', promptEn: 'elden ring'),
+  PromptOption(id: 'god_of_war', labelZh: '戰神', promptEn: 'god of war'),
+  PromptOption(
+    id: 'the_lord_of_the_rings',
+    labelZh: '魔戒',
+    promptEn: 'the lord of the rings',
+  ),
 ];

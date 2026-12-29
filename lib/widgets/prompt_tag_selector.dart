@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/prompt_options.dart';
+import 'dart:math';
 
 class PromptTagSelector extends StatelessWidget {
   final String title;
@@ -10,6 +11,12 @@ class PromptTagSelector extends StatelessWidget {
   final Set<String> selectedIds;
   final ValueChanged<Set<String>> onSelectionChanged;
 
+  /// 是否對含圖片的選項做延遲 / 懶載入
+  final bool staggerImages;
+
+  /// 若為 true，用固定高度水平 ListView.builder 懶載入；false 則 Wrap 換行
+  final bool horizontal;
+
   const PromptTagSelector({
     super.key,
     required this.title,
@@ -17,6 +24,8 @@ class PromptTagSelector extends StatelessWidget {
     required this.options,
     required this.selectedIds,
     required this.onSelectionChanged,
+    this.staggerImages = true,
+    this.horizontal = false,
   });
 
   @override
@@ -86,6 +95,22 @@ class _OptionChipState extends State<_OptionChip> {
   OverlayEntry? _overlayEntry;
   Timer? _hoverTimer;
   final LayerLink _layerLink = LayerLink();
+  Timer? _staggerTimer;
+  bool _imageReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.option.imageUrl == null) {
+      _imageReady = true;
+      return;
+    }
+    // 隨機 50~900ms 錯開，避免所有圖片同時發出請求
+    final delay = 50 + Random().nextInt(850);
+    _staggerTimer = Timer(Duration(milliseconds: delay), () {
+      if (mounted) setState(() => _imageReady = true);
+    });
+  }
 
   // 显示悬浮大图
   void _showPreview() {
@@ -121,6 +146,8 @@ class _OptionChipState extends State<_OptionChip> {
                 child: CachedNetworkImage(
                   imageUrl: widget.option.imageUrl!,
                   fit: BoxFit.cover,
+                  memCacheWidth: 400,
+                  memCacheHeight: 400,
                   // 🌟 核心修复：使用 imageBuilder 替代直接渲染
                   // 将图片作为 BoxDecoration 的底图绘制在 200x200 的区域内
                   imageBuilder: (context, imageProvider) => Container(
@@ -152,8 +179,16 @@ class _OptionChipState extends State<_OptionChip> {
     _overlayEntry = null;
   }
 
+  void _forceLoadImage() {
+    _staggerTimer?.cancel();
+    if (!_imageReady && mounted) {
+      setState(() => _imageReady = true);
+    }
+  }
+
   @override
   void dispose() {
+    _staggerTimer?.cancel();
     _hoverTimer?.cancel();
     _hidePreview();
     super.dispose();
@@ -169,6 +204,7 @@ class _OptionChipState extends State<_OptionChip> {
         // 电脑端：鼠标移入
         onEnter: (event) {
           if (!hasImage) return;
+          _forceLoadImage();
           // 延迟 300ms 触发，防止鼠标快速划过时疯狂弹图
           _hoverTimer = Timer(const Duration(milliseconds: 300), () {
             if (mounted && _overlayEntry == null) {
@@ -186,6 +222,7 @@ class _OptionChipState extends State<_OptionChip> {
           // 手机端：长按弹出全屏大图
           onLongPress: hasImage
               ? () {
+                  _forceLoadImage();
                   showDialog(
                     context: context,
                     builder: (context) => Dialog(
@@ -200,6 +237,7 @@ class _OptionChipState extends State<_OptionChip> {
                             child: CachedNetworkImage(
                               imageUrl: widget.option.imageUrl!,
                               fit: BoxFit.contain,
+                              memCacheWidth: 1000,
                             ),
                           ),
                         ),
@@ -217,6 +255,9 @@ class _OptionChipState extends State<_OptionChip> {
                         imageUrl: widget.option.imageUrl!,
                         width: 24,
                         height: 24,
+                        // ✅ 限制解碼尺寸，減少記憶體用量
+                        memCacheWidth: 72,
+                        memCacheHeight: 72,
                         fit: BoxFit.cover,
                         errorWidget: (context, url, error) => Container(
                           width: 24,

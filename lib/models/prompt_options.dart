@@ -255,13 +255,7 @@ const List<PromptOption> commonWords = [
   PromptOption(id: 'digimon', labelZh: '數碼寶貝', promptEn: 'digimon'),
   PromptOption(id: 'final_fantasy', labelZh: '最終幻想', promptEn: 'final fantasy'),
   PromptOption(id: 'one_piece', labelZh: '航海王', promptEn: 'one piece'),
-  PromptOption(id: 'naruto', labelZh: '火影忍者', promptEn: 'naruto'),
   PromptOption(id: 'bleach', labelZh: '死神', promptEn: 'bleach'),
-  PromptOption(
-    id: 'attack_on_titan',
-    labelZh: '進擊的巨人',
-    promptEn: 'attack on titan',
-  ),
   PromptOption(id: 'demon_slayer', labelZh: '鬼滅之刃', promptEn: 'demon slayer'),
   PromptOption(id: 'warhammer', labelZh: '戰鎚', promptEn: 'warhammer'),
   PromptOption(

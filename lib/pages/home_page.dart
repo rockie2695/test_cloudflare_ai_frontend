@@ -20,83 +20,134 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _QuickEntrySquare(
-                    title: 'Text2Img',
-                    subtitle: '文字生成圖片',
-                    icon: Icons.text_fields,
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    onTap: () => context.go('/text2img'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickEntrySquare(
-                    title: 'Img2Img',
-                    subtitle: '以圖生成圖片',
-                    icon: Icons.image,
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    onTap: () => context.go('/img2img'),
-                  ),
-                ),
-              ],
-            ),
-          ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          const double hPadding = 16.0;
+          const double spacing = 12.0;
+          const double topPadding = 12.0;
 
-          // 分頁切換
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SizedBox(
-              width: double.infinity, // 保持撐滿「扣掉 padding 後」的寬度
-              child: SegmentedButton<int>(
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact, //只會稍微壓縮密度；
-                  // ✅ 真正讓高度變矮的關鍵
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  // 每個 segment 內部的左右 padding
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(horizontal: 8),
+          // 每個 _QuickEntrySquare 的邊長
+          final double squareSize =
+              (constraints.maxWidth - hPadding * 2 - spacing) / 2;
+
+          // 從螢幕頂端到方塊一半的位置
+          final double bgHeight = topPadding + squareSize / 2;
+
+          return Stack(
+            children: [
+              // ① 最底層：背景矩形
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: bgHeight,
+                child: IgnorePointer(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primaryContainer.withValues(alpha: 0.35),
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(24),
+                      ),
+                    ),
                   ),
-                  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
-                  // 如仍覺得太高，可再加最小高度限制
-                  minimumSize: WidgetStatePropertyAll(Size(0, 36)),
                 ),
-                segments: const [
-                  ButtonSegment<int>(
-                    value: 0,
-                    icon: Icon(Icons.photo_library_outlined),
-                    label: Text('我的圖庫', softWrap: false, maxLines: 1),
+              ),
+
+              Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      hPadding,
+                      topPadding,
+                      hPadding,
+                      4,
+                    ),
+                    child: SizedBox(
+                      height: squareSize,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _QuickEntrySquare(
+                              title: 'Text2Img',
+                              subtitle: '文字生成圖片',
+                              icon: Icons.text_fields,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primaryContainer,
+                              onTap: () => context.go('/text2img'),
+                            ),
+                          ),
+                          const SizedBox(width: spacing),
+                          Expanded(
+                            child: _QuickEntrySquare(
+                              title: 'Img2Img',
+                              subtitle: '以圖生成圖片',
+                              icon: Icons.image,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.secondaryContainer,
+                              onTap: () => context.go('/img2img'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  ButtonSegment<int>(
-                    value: 1,
-                    icon: Icon(Icons.public),
-                    label: Text('公開圖庫', softWrap: false, maxLines: 1),
+
+                  // 分頁切換
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<int>(
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          textStyle: WidgetStatePropertyAll(
+                            TextStyle(fontSize: 14),
+                          ),
+                          minimumSize: WidgetStatePropertyAll(Size(0, 36)),
+                        ),
+                        segments: const [
+                          ButtonSegment<int>(
+                            value: 0,
+                            icon: Icon(Icons.photo_library_outlined),
+                            label: Text('我的圖庫', softWrap: false, maxLines: 1),
+                          ),
+                          ButtonSegment<int>(
+                            value: 1,
+                            icon: Icon(Icons.public),
+                            label: Text('公開圖庫', softWrap: false, maxLines: 1),
+                          ),
+                        ],
+                        selected: {_tabIndex},
+                        onSelectionChanged: (set) {
+                          setState(() => _tabIndex = set.first);
+                        },
+                      ),
+                    ),
+                  ),
+
+                  Expanded(
+                    // 用 IndexedStack 保留兩個分頁的滾動位置與已載入資料
+                    child: IndexedStack(
+                      index: _tabIndex,
+                      children: const [
+                        _ImageGridTab(publicOnly: false),
+                        _ImageGridTab(publicOnly: true),
+                      ],
+                    ),
                   ),
                 ],
-                selected: {_tabIndex},
-                onSelectionChanged: (set) {
-                  setState(() => _tabIndex = set.first);
-                },
               ),
-            ),
-          ),
-          Expanded(
-            // 用 IndexedStack 保留兩個分頁的滾動位置與已載入資料
-            child: IndexedStack(
-              index: _tabIndex,
-              children: const [
-                _ImageGridTab(publicOnly: false),
-                _ImageGridTab(publicOnly: true),
-              ],
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -176,6 +227,7 @@ class _ImageGridTabState extends State<_ImageGridTab> {
   final ScrollController _scrollController = ScrollController();
   final List<SavedImage> _items = [];
   final Set<String> _togglingIds = {};
+  final Set<String> _likingIds = {};
 
   bool _initialLoading = true;
   bool _loadingMore = false;
@@ -266,6 +318,7 @@ class _ImageGridTabState extends State<_ImageGridTab> {
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore) return;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _loadingMore = true);
     try {
       final result = await fetchSavedImages(
@@ -279,14 +332,12 @@ class _ImageGridTabState extends State<_ImageGridTab> {
         _offset += result.items.length;
         _hasMore = result.hasMore;
         _loadingMore = false;
-        _maybeAutoLoadMore();
       });
+      _maybeAutoLoadMore();
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingMore = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('載入更多失敗: $e')));
+      messenger.showSnackBar(SnackBar(content: Text('載入更多失敗: $e')));
     }
   }
 
@@ -444,6 +495,9 @@ class _ImageGridTabState extends State<_ImageGridTab> {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () async {
+                          if (_likingIds.contains(item.id)) return;
+                          final messenger = ScaffoldMessenger.of(context);
+                          setState(() => _likingIds.add(item.id));
                           try {
                             final res = await toggleImageLike(item.id);
                             if (!mounted) return;
@@ -459,9 +513,14 @@ class _ImageGridTabState extends State<_ImageGridTab> {
                               });
                             }
                           } catch (e) {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text('點讚失敗: $e')));
+                            if (!mounted) return;
+                            messenger.showSnackBar(
+                              SnackBar(content: Text('點讚失敗: $e')),
+                            );
+                          } finally {
+                            if (mounted) {
+                              setState(() => _likingIds.remove(item.id));
+                            }
                           }
                         },
                         child: Padding(

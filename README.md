@@ -243,3 +243,6 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell dumpsys account            # confirm a Google account is present
 flutter run -d emulator-5554         # run + hot reload
 ```
+
+## Screen cap
+![screen_cap_1](./screen_cap1.jpeg)

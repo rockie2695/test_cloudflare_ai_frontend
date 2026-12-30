@@ -1,6 +1,6 @@
 # test_clouldflare_ai_frontend
 
-A new Flutter project.
+Flutter project for gen image using cloudflare ai model
 
 ## Firebase init command
 

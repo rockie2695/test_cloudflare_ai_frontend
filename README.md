@@ -245,4 +245,6 @@ flutter run -d emulator-5554         # run + hot reload
 ```
 
 ## Screen cap
-![screen_cap_1](./screen_cap1.jpeg)
+![screen_cap_1](./screen_cap_1.jpeg)
+![screen_cap_2](./screen_cap_2.jpeg)
+![screen_cap_3](./screen_cap_3.jpeg)

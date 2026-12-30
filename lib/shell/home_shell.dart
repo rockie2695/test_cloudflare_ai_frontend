@@ -27,14 +27,15 @@ class HomeShell extends StatelessWidget {
     return Scaffold(
       // ✅ 全域共用 AppBar
       appBar: AppBar(
+        //不要讓 AppBar 自動在左上角生成「返回箭頭」或「抽屜選單按鈕」
         automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(title),
 
         // 左側：App 名稱，點擊回首頁
-        leadingWidth: 140,
+        leadingWidth: 120,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 12.0),
+          padding: const EdgeInsets.only(left: 16.0),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => context.go('/home'),
@@ -53,71 +54,80 @@ class HomeShell extends StatelessWidget {
 
         // 右側：頭像 + 選單
         actions: [
-          StreamBuilder<User?>(
-            stream: FirebaseAuth.instance.authStateChanges(),
-            initialData: FirebaseAuth.instance.currentUser,
-            builder: (context, snapshot) {
-              final user = snapshot.data;
-              final photoUrl = user?.photoURL;
-              final name = user?.displayName ?? '未命名用戶';
-              final email = user?.email ?? '';
+          SizedBox(
+            width: 120,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: StreamBuilder<User?>(
+                stream: FirebaseAuth.instance.authStateChanges(),
+                initialData: FirebaseAuth.instance.currentUser,
+                builder: (context, snapshot) {
+                  final user = snapshot.data;
+                  final photoUrl = user?.photoURL;
+                  final name = user?.displayName ?? '未命名用戶';
+                  final email = user?.email ?? '';
 
-              return Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: PopupMenuButton<String>(
-                  tooltip: '帳號選單',
-                  offset: const Offset(0, 48),
-                  icon: CircleAvatar(
-                    radius: 16,
-                    backgroundImage: (photoUrl != null && photoUrl.isNotEmpty)
-                        ? NetworkImage(photoUrl)
-                        : null,
-                    child: (photoUrl == null || photoUrl.isEmpty)
-                        ? const Icon(Icons.person, size: 18)
-                        : null,
-                  ),
-                  onSelected: (value) async {
-                    if (value == 'logout') {
-                      await AuthService().signOut();
-                      // Router 的 redirect 會自動跳回 /login
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem<String>(
-                      enabled: false,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          if (email.isNotEmpty)
-                            Text(
-                              email,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: PopupMenuButton<String>(
+                      tooltip: '帳號選單',
+                      offset: const Offset(0, 48),
+                      icon: CircleAvatar(
+                        radius: 16,
+                        backgroundImage:
+                            (photoUrl != null && photoUrl.isNotEmpty)
+                            ? NetworkImage(photoUrl)
+                            : null,
+                        child: (photoUrl == null || photoUrl.isEmpty)
+                            ? const Icon(Icons.person, size: 18)
+                            : null,
+                      ),
+                      onSelected: (value) async {
+                        if (value == 'logout') {
+                          await AuthService().signOut();
+                          // Router 的 redirect 會自動跳回 /login
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem<String>(
+                          enabled: false,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
+                              if (email.isNotEmpty)
+                                Text(
+                                  email,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const PopupMenuDivider(),
+                        const PopupMenuItem<String>(
+                          value: 'logout',
+                          child: Row(
+                            children: [
+                              Icon(Icons.logout, size: 20),
+                              SizedBox(width: 8),
+                              Text('登出'),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const PopupMenuDivider(),
-                    const PopupMenuItem<String>(
-                      value: 'logout',
-                      child: Row(
-                        children: [
-                          Icon(Icons.logout, size: 20),
-                          SizedBox(width: 8),
-                          Text('登出'),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ),
           ),
         ],
       ),

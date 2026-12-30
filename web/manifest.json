@@ -1,6 +1,6 @@
 {
-    "name": "test_clouldflare_ai_frontend",
-    "short_name": "test_clouldflare_ai_frontend",
+    "name": "test_cloudflare_ai_frontend",
+    "short_name": "test_cloudflare_ai_frontend",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

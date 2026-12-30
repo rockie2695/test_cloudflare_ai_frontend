@@ -36,8 +36,8 @@ flutter pub add firebase_core firebase_auth
 Registered debug fingerprints (valid for every debug run on this machine):
 
 ```
-SHA1:   6F:EA:E2:E4:A9:4D:25:41:47:C0:6C:F9:EC:9E:3E:85:B9:67:25:7C
-SHA256: 2A:DF:8D:3E:C6:E8:C6:05:36:58:5D:AC:30:2F:9B:53:1A:39:70:03:EF:0D:0B:2C:D9:7D:B2:6B:63:2E:66:20
+SHA1:   00:F9:2B:D4:01:DC:6A:6F:FA:43:68:0F:E8:22:39:36:74:04:F7:C8
+SHA256: 46:2F:7D:4D:47:F0:0D:1B:12:EE:AB:CF:E8:47:AC:89:E1:39:E6:4C:58:BC:8D:67:1D:7A:41:77:76:E8:6C:E0
 ```
 
 ---
@@ -92,14 +92,14 @@ by the console for new apps.
 ### Console (the only way to add a fingerprint)
 
 1. Open <https://console.firebase.google.com/project/test-cloudflare-ai/settings/general/?platform=android>
-2. Under **Your apps** select `com.example.test_clouldflare_ai_frontend`
+2. Under **Your apps** select `com.example.test_cloudflare_ai_frontend`
 3. Click **Add fingerprint** and paste SHA-1, then add SHA-256 in a second row
 4. Repeat for the release/upload key (section 4)
 
 ### Verify with the CLI
 
 ```bash
-firebase apps:android:sha:list "1:446057557706:android:66814423bca689e1840e33" --project test-cloudflare-ai
+firebase apps:android:sha:list "1:446057557706:android:da3ee97fbdf38784840e33" --project test-cloudflare-ai
 ```
 
 ### Sync the local config
@@ -108,7 +108,7 @@ Either download the config directly:
 
 ```bash
 # write to a temp file first (the CLI refuses to overwrite an existing file), then copy
-firebase apps:sdkconfig ANDROID "1:446057557706:android:66814423bca689e1840e33" --project test-cloudflare-ai -o /tmp/gs.json
+firebase apps:sdkconfig ANDROID "1:446057557706:android:da3ee97fbdf38784840e33" --project test-cloudflare-ai -o /tmp/gs.json
 cp /tmp/gs.json android/app/google-services.json
 ```
 

@@ -1,4 +1,4 @@
-package com.example.test_clouldflare_ai_frontend
+package com.example.test_cloudflare_ai_frontend
 
 import io.flutter.embedding.android.FlutterActivity
 

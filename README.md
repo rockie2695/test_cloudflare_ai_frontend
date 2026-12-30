@@ -25,8 +25,8 @@ flutter pub add firebase_core firebase_auth
 | Item | Value |
 |---|---|
 | Firebase project | `test-cloudflare-ai` |
-| Android package name | `com.example.test_clouldflare_ai_frontend` |
-| Android app ID | `1:446057557706:android:66814423bca689e1840e33` |
+| Android package name | `com.example.test_cloudflare_ai_frontend` |
+| Android app ID | `1:446057557706:android:da3ee97fbdf38784840e33` |
 | Web app ID | `1:446057557706:web:05ae22490d656f9a840e33` |
 | AGP / Flutter | 9.3.1 / 3.50.1 |
 | google-services plugin | `4.6.0` (must be >= 4.4.4 for AGP 9) |

@@ -61,7 +61,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAz96Re4HAbS3jmfsYN6LbntS3jStLrIMw',
-    appId: '1:446057557706:android:66814423bca689e1840e33',
+    appId: '1:446057557706:android:da3ee97fbdf38784840e33',
     messagingSenderId: '446057557706',
     projectId: 'test-cloudflare-ai',
     storageBucket: 'test-cloudflare-ai.firebasestorage.app',

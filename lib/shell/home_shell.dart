@@ -33,7 +33,7 @@ class HomeShell extends StatelessWidget {
         title: Text(title),
 
         // 左側：App 名稱，點擊回首頁
-        leadingWidth: 120,
+        leadingWidth: 100,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16.0),
           child: InkWell(
@@ -55,7 +55,7 @@ class HomeShell extends StatelessWidget {
         // 右側：頭像 + 選單
         actions: [
           SizedBox(
-            width: 120,
+            width: 100,
             child: Align(
               alignment: Alignment.centerRight,
               child: StreamBuilder<User?>(
